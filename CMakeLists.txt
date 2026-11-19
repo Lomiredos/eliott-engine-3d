@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 project(ee-core LANGUAGES CXX C)
 
-set(CMAKE_CXX_STANDARD 20) # eliott-ecs utilise des trucs C++20 (unordered_set::contains)
+set(CMAKE_CXX_STANDARD 20) 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # compile_commands.json pour clangd (cf. .clangd)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON) 
 
 if(NOT TARGET glad::glad) #si glaf a déja été definie plus haut (avec un project qui utilise le moteur) pas besoins de le redef
     add_library(glad STATIC extern/glad/src/glad.c)
@@ -37,10 +37,6 @@ if(NOT TARGET nlohmann_json::nlohmann_json) #pareil
     FetchContent_MakeAvailable(json)
 endif()
 
-# ---------------------------------------------------------------------------
-# Reflexion -> catalogue de composants (Components.json). A part d'ee-core :
-# gen_components n'a besoin que de ca (+ headers), pas du rendu, de glfw...
-# ---------------------------------------------------------------------------
 add_subdirectory(extern/eliott-math)
 
 add_library(ee-reflect STATIC src/reflect/CatalogGen.cpp)
@@ -69,6 +65,7 @@ add_library(ee-format STATIC
     src/core/EngineSettings.cpp
     src/core/AssetPath.cpp
     src/core/MeshStore.cpp
+    src/core/PrefabStore.cpp
     src/core/MaterialStore.cpp
     src/ipc/Socket.cpp
     src/ipc/SharedFrame.cpp
