@@ -69,42 +69,42 @@ add_library(ee-format STATIC
     src/core/MaterialStore.cpp
     src/ipc/Socket.cpp
     src/ipc/SharedFrame.cpp
-)
-target_include_directories(ee-format PUBLIC
+    )
+    target_include_directories(ee-format PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     # input/Keys.hpp seul (enum, sans dependance) : table des touches partagee
     # par l'editeur et le jeu (visu/runtime/GlfwKeys.hpp), sans lier eliott-input.
     ${CMAKE_CURRENT_SOURCE_DIR}/extern/eliott-input/include
-)
-target_link_libraries(ee-format PUBLIC nlohmann_json::nlohmann_json eliott::math)
-
-# Lien editeur <-> jeu (visu/ipc) : sockets Winsock sous Windows, shm_open
-# (librt) sous Linux.
-if(WIN32)
+    )
+    target_link_libraries(ee-format PUBLIC nlohmann_json::nlohmann_json eliott::math)
+    
+    # Lien editeur <-> jeu (visu/ipc) : sockets Winsock sous Windows, shm_open
+    # (librt) sous Linux.
+    if(WIN32)
     target_link_libraries(ee-format PUBLIC ws2_32)
-elseif(UNIX AND NOT APPLE)
+    elseif(UNIX AND NOT APPLE)
     target_link_libraries(ee-format PUBLIC rt)
-endif()
-
-add_library(ee-render STATIC
+    endif()
+    
+    add_library(ee-render STATIC
     src/render/GLRenderer.cpp
     src/render/RendererService.cpp
     src/render/StbImage.cpp
     src/systems/RenderSystem.cpp
     src/systems/PickingSystem.cpp
-)
-# stb_image (chargement des textures) : prive, seul GLRenderer s'en sert.
-target_include_directories(ee-render SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/extern/stb)
-target_link_libraries(ee-render PUBLIC
+    )
+    # stb_image (chargement des textures) : prive, seul GLRenderer s'en sert.
+    target_include_directories(ee-render SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/extern/stb)
+    target_link_libraries(ee-render PUBLIC
     ee-format
     glad::glad
     glfw
     OpenGL::GL
-)
-
-add_subdirectory(extern/eliott-ecs)
-
-add_library(ee-fsm STATIC
+    )
+    
+    add_subdirectory(extern/eliott-ecs)
+    
+    add_library(ee-fsm STATIC
     src/reflect/JsonReadVisitor.cpp
     src/reflect/JsonWriteVisitor.cpp
     src/fsm/API.cpp
@@ -113,46 +113,47 @@ add_library(ee-fsm STATIC
     src/fsm/Utils.cpp
     src/fsm/FsmStore.cpp
     src/fsm/EntityAPI.cpp
-)
-target_link_libraries(ee-fsm PUBLIC
+    )
+    target_link_libraries(ee-fsm PUBLIC
     ee-format
     ee-reflect
     eliott-ecs
-)
-target_compile_features(ee-fsm PUBLIC cxx_std_20)
-
-option(EE_WARNINGS "Active les avertissements du compilateur sur les cibles du moteur" ON)
-function(ee_enable_warnings target)
+    )
+    target_compile_features(ee-fsm PUBLIC cxx_std_20)
+    
+    option(EE_WARNINGS "Active les avertissements du compilateur sur les cibles du moteur" ON)
+    function(ee_enable_warnings target)
     if(EE_WARNINGS)
-        target_compile_options(${target} PRIVATE
-            $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wconversion -Wsign-conversion -Wshadow -Wpedantic>
-            $<$<CXX_COMPILER_ID:MSVC>:/W4>)
+    target_compile_options(${target} PRIVATE
+    $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wconversion -Wsign-conversion -Wshadow -Wpedantic>
+    $<$<CXX_COMPILER_ID:MSVC>:/W4>)
     endif()
-endfunction()
-
-foreach(t ee-reflect ee-format ee-render ee-fsm)
+    endfunction()
+    
+    foreach(t ee-reflect ee-format ee-render ee-fsm)
     ee_enable_warnings(${t})
-endforeach()
-
-if(NOT EE_BUILD_RUNTIME)
+    endforeach()
+    
+    if(NOT EE_BUILD_RUNTIME)
     return()
-endif()
-
-add_library(ee-core STATIC
+    endif()
+    
+    add_library(ee-core STATIC
     src/systems/SystemScheduler.cpp
     src/reflect/SceneBind.cpp
-)
-ee_enable_warnings(ee-core)
-
-# ---------------------------------------------------------------------------
-# Sidecars des systemes moteur (include/visu/systems/<Nom>.json) : embarques
-# dans un header genere, lu par engineSystemInfos(). Les .json restent la
-# seule source de verite (signature, priorite), comme pour les systemes du
-# projet ; modifier ou ajouter un .json relance la configuration.
-# ---------------------------------------------------------------------------
-file(GLOB EE_ENGINE_SYSTEM_JSONS CONFIGURE_DEPENDS
+    src/scene/Prefabs.cpp
+    )
+    ee_enable_warnings(ee-core)
+    
+    # ---------------------------------------------------------------------------
+    # Sidecars des systemes moteur (include/visu/systems/<Nom>.json) : embarques
+    # dans un header genere, lu par engineSystemInfos(). Les .json restent la
+    # seule source de verite (signature, priorite), comme pour les systemes du
+    # projet ; modifier ou ajouter un .json relance la configuration.
+    # ---------------------------------------------------------------------------
+    file(GLOB EE_ENGINE_SYSTEM_JSONS CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/include/visu/systems/*.json")
-set(EE_ENGINE_SYSTEM_ENTRIES "")
+    set(EE_ENGINE_SYSTEM_ENTRIES "")
 foreach(json_file IN LISTS EE_ENGINE_SYSTEM_JSONS)
     file(READ "${json_file}" json_text)
     string(APPEND EE_ENGINE_SYSTEM_ENTRIES "    R\"EESYS(${json_text})EESYS\",\n")

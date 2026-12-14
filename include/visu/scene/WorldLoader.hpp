@@ -4,15 +4,12 @@
 #include "ecs/World.hpp"
 #include "ecs/ComponentRegistry.hpp"
 
-#include "math/Quaternion.hpp"
-#include "math/Vector.hpp"
-#include "visu/components/TransformComponent.hpp"
+#include "visu/components/Components.hpp"
 #include "visu/core/EntityRef.hpp"
 #include "visu/core/SceneInfo.hpp"
 #include "visu/reflect/Reflect.hpp"
 #include "visu/reflect/SceneBind.hpp"
-
-#include "visu/components/Components.hpp"
+#include "visu/scene/SpawnParams.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -110,14 +107,9 @@ namespace ee::scene {
         return created;
     }
 
-    struct SpawnParams {
-        ee::math::Vector<3, float> position{};
-        ee::math::Vector<3, float> euler{};
-        ee::ecs::EntityID parent = ee::core::EntityRef::kNone;
-    };
-
     inline std::vector<ee::ecs::EntityID> instantiatePrefab(ee::ecs::World& _world, const SceneInfo& _prefab,
-                                                            const WorldRegistry& _reg, const SpawnParams& _p = {}) {
+                                                            const WorldRegistry& _reg, ee::ecs::EntityID& _racineID,
+                                                            const SpawnParams& _p = {}) {
 
         std::vector<ee::ecs::EntityID> created = spawnEntitys(_world, _prefab.entities, _reg);
 
@@ -130,6 +122,7 @@ namespace ee::scene {
             transform->parent.id = _p.parent;
             transform->position = _p.position;
             transform->euler = _p.euler;
+            _racineID = created[i];
         }
 
         return created;
