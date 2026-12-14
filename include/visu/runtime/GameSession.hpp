@@ -154,6 +154,24 @@ namespace ee::runtime {
             return cams;
         }
 
+        std::vector<ee::ecs::EntityID> allEntities() {
+            std::vector<ee::ecs::EntityID> e = m_entities;
+            for (ecs::EntityID id : m_alive->m_entities) {
+
+                bool in = false;
+                for (ecs::EntityID i : e) {
+                    if (i == id) {
+                        in = true;
+                        break;
+                    }
+                }
+                if (in) continue;
+
+                e.push_back(id);
+            }
+            return e;
+        }
+
         const Config& config() const { return m_cfg; }
         const SceneInfo& scene() const { return m_scene; }
         ee::ecs::World& world() { return m_world; }
