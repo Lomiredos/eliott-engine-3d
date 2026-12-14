@@ -3,6 +3,7 @@
 
 #include "math/Vector.hpp"
 #include "visu/core/Color3.hpp"
+#include "visu/core/AssetPath.hpp"
 #include "visu/core/MeshStore.hpp"
 #include "visu/render/Renderer.hpp"
 #include "visu/scene/SceneHierarchy.hpp"

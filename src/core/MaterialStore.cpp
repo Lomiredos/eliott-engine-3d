@@ -1,6 +1,6 @@
 #include "visu/core/MaterialStore.hpp"
 
-#include "visu/core/MeshStore.hpp" // assetPath
+#include "visu/core/AssetPath.hpp"
 
 #include <nlohmann/json.hpp>
 

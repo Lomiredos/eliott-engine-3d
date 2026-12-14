@@ -67,6 +67,7 @@ add_library(ee-format STATIC
     src/core/SceneQuery.cpp
     src/core/SystemInfo.cpp
     src/core/EngineSettings.cpp
+    src/core/AssetPath.cpp
     src/core/MeshStore.cpp
     src/core/MaterialStore.cpp
     src/ipc/Socket.cpp

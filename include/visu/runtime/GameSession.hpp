@@ -12,7 +12,7 @@
 #include "ecs/World.hpp"
 
 #include "visu/core/SceneInfo.hpp"
-#include "visu/core/MeshStore.hpp"
+#include "visu/core/AssetPath.hpp"
 #include "visu/render/Renderer.hpp"
 #include "visu/render/SplitScreen.hpp"
 #include "visu/runtime/DefaultCamera.hpp"
@@ -92,7 +92,7 @@ namespace ee::runtime
                 return false;
             }
             m_scene = *scene;
-            ee::core::setMeshBaseDir(m_cfg.projectRoot);
+            ee::core::setAssetBaseDir(m_cfg.projectRoot);
 
             // 2) Composants connus (moteur + jeu).
             ee::scene::registerEngineComponents(m_reg);

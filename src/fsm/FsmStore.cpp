@@ -10,7 +10,7 @@
 #include "visu/fsm/Utils.hpp"
 #include "visu/reflect/JsonReadVisitor.hpp"
 #include "visu/reflect/JsonWriteVisitor.hpp"
-#include "visu/core/MeshStore.hpp"
+#include "visu/core/AssetPath.hpp"
 
 #include <chrono>
 #include <cstdio>

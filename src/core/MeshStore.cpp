@@ -1,4 +1,5 @@
 #include "visu/core/MeshStore.hpp"
+#include "visu/core/AssetPath.hpp"
 #include "math/Vector.hpp"
 #include "visu/render/MeshUtil.hpp"
 
@@ -7,10 +8,6 @@
 #include <fstream>
 #include <sstream>
 #include <unordered_map>
-
-namespace {
-    std::filesystem::path g_baseDir;
-}
 
 namespace {
 using Vec3 = ee::math::Vector<3, float>;
@@ -134,16 +131,6 @@ ee::core::CpuMesh loadObj(const std::string &_path) {
 } // namespace
 
 namespace ee::core {
-
-    void setMeshBaseDir(const std::filesystem::path& _dir) { g_baseDir = _dir; }
-
-    std::filesystem::path assetPath(const std::string& _path) {
-        std::filesystem::path path(_path);
-
-        if (_path.empty()) return path;
-
-        return (path.is_absolute() ? path : g_baseDir / path).lexically_normal();
-    }
 
     CpuMesh& getMesh(const std::string& _path) {
 

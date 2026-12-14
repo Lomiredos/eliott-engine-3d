@@ -7,7 +7,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "visu/core/MeshStore.hpp"
+#include "visu/core/AssetPath.hpp"
 #include "visu/fsm/EntityAPI.hpp"
 #include "visu/systems/StateMachineSystem.hpp"
 
@@ -92,7 +92,7 @@ TEST_CASE("fichiers : erreurs prefixees par le chemin"){
 
 TEST_CASE("cache : une seule definition partagee et hot reload"){
     fs::path dir = tempDir("cache");
-    ee::core::setMeshBaseDir(dir);
+    ee::core::setAssetBaseDir(dir);
     writeFile(dir / "hot.fsm", hotFsm("A"));
 
     auto first = ee::fsm::getStateMachine("hot.fsm");
@@ -124,7 +124,7 @@ TEST_CASE("cache : une seule definition partagee et hot reload"){
 
 TEST_CASE("StateMachineSystem + helpers par entite"){
     fs::path dir = tempDir("system");
-    ee::core::setMeshBaseDir(dir);
+    ee::core::setAssetBaseDir(dir);
     writeFile(dir / "m.fsm", hotFsm("A"));
 
     ee::ecs::World world;
