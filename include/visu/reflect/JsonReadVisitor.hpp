@@ -14,7 +14,6 @@ namespace ee::reflection {
 
         const nlohmann::json* find(const char* _name) const;
 
-
     public:
         void visit(const char* _name, int& _value) override;
         void visit(const char* _name, bool& _value) override;
@@ -26,13 +25,11 @@ namespace ee::reflection {
         void endGroup() override;
 
         void visitEnum(const char* _name, int& _value, const char* const* _labels, int _count) override;
-        void visitEntity(const char* _name, ee::EntityRef& _value, const char* _required) override {}
+        void visitEntity(const char* _name, ee::core::EntityRef& _value, const char* _required) override {}
 
         void beginArray(const char* _name, std::size_t& _size) override;
         void endArray() override;
 
-        JsonReadVisitor(const nlohmann::json* j) {
-            m_stack.push_back(j);
-        }
+        JsonReadVisitor(const nlohmann::json* j) { m_stack.push_back(j); }
     };
-}
+} // namespace ee::reflection

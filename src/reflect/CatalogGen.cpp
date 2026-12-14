@@ -21,21 +21,13 @@ namespace ee::reflection
 
     }
 
-    void CatalogVisitor::visit(const char *_name, int &_value)
-    {
-        add(std::move(makeField(_name, "int", _value)));
-    }
-    void CatalogVisitor::visit(const char *_name, bool &_value)
-    {
-        add(std::move(makeField(_name, "bool", _value)));
-    }
-    void CatalogVisitor::visit(const char *_name, float &_value)
-    {
-        add(std::move(makeField(_name, "float", _value)));
-    }
-    void CatalogVisitor::visit(const char *_name, std::string &_value)
-    {
-        add(std::move(makeField(_name, "string", _value)));
+    void CatalogVisitor::visit(const char* _name, int& _value) { add(makeField(_name, "int", _value)); }
+    void CatalogVisitor::visit(const char* _name, bool& _value) { add(makeField(_name, "bool", _value)); }
+    void CatalogVisitor::visit(const char* _name, float& _value) { add(makeField(_name, "float", _value)); }
+    void CatalogVisitor::visit(const char* _name, std::string& _value) { add(makeField(_name, "string", _value)); }
+    void CatalogVisitor::visitPrefab(const char* _name, ee::core::PrefabRef& _value) {
+
+        add(makeField(_name, "prefab", _value.path));
     }
 
     void CatalogVisitor::visitEnum(const char *_name, int &_value, const char *const *_labels, int _count)
@@ -51,8 +43,7 @@ namespace ee::reflection
         add(std::move(f));
     }
 
-    void CatalogVisitor::visitEntity(const char *_name, ee::EntityRef &, const char *_required)
-    {
+    void CatalogVisitor::visitEntity(const char* _name, ee::core::EntityRef&, const char* _required) {
         nlohmann::json f = makeField(_name, "entity", -1);
         if (_required)
             f["requires"] = _required;
@@ -61,7 +52,7 @@ namespace ee::reflection
 
     void CatalogVisitor::visit(const char *_name, ee::Color3 &_value)
     {
-        add(std::move(makeField(_name, "color", ee::toHex(_value))));
+        add(makeField(_name, "color", ee::toHex(_value)));
     }
 
     void CatalogVisitor::separator(){

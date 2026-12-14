@@ -1,7 +1,6 @@
 #include "visu/reflect/JsonReadVisitor.hpp"
 #include "nlohmann/json_fwd.hpp"
 
-
 const nlohmann::json* ee::reflection::JsonReadVisitor::find(const char* _name) const {
     if (m_stack.empty() || m_stack.back() == nullptr) return nullptr;
 
@@ -11,7 +10,7 @@ const nlohmann::json* ee::reflection::JsonReadVisitor::find(const char* _name) c
         char* end = nullptr;
         unsigned long i = std::strtoul(_name, &end, 10);
         if (end == _name || *end != '\0' || i >= cur.size()) return nullptr;
-            return &cur[i];
+        return &cur[i];
     }
 
     if (!cur.is_object()) return nullptr;

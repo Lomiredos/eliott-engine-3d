@@ -26,15 +26,13 @@ namespace ee::reflection {
         void endGroup() override;
 
         void visitEnum(const char* _name, int& _value, const char* const* _labels, int _count) override;
-        void visitEntity(const char*, ee::EntityRef&, const char*) override {}
+        void visitEntity(const char*, ee::core::EntityRef&, const char*) override {}
 
         void beginArray(const char* _name, std::size_t& _size) override;
         void endArray() override;
 
-        explicit JsonWriteVisitor(nlohmann::ordered_json* _j) {
-            m_stack.push_back(_j);
-        }
+        explicit JsonWriteVisitor(nlohmann::ordered_json* _j) { m_stack.push_back(_j); }
     };
 
     double shortestFloat(float _value);
-}
+} // namespace ee::reflection

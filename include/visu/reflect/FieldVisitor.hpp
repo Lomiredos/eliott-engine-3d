@@ -5,6 +5,7 @@
 
 #include "visu/core/Color3.hpp"
 #include "visu/core/EntityRef.hpp"
+#include "visu/core/PrefabRef.hpp"
 #include "visu/reflect/Reflect.hpp"
 #include "visu/reflect/Utils.hpp"
 
@@ -63,6 +64,9 @@ namespace ee::reflection
             visit("w", _value.w);
             endGroup();
         }
+        void visit(const char* _name, ee::core::PrefabRef& _value) { visitPrefab(_name, _value); }
+
+        virtual void visitPrefab(const char* _name, ee::core::PrefabRef& _value) { visit(_name, _value.path); }
 
         template <typename S>
             requires Reflectable<S>
@@ -70,19 +74,16 @@ namespace ee::reflection
 
 
         virtual void visitEnum(const char *_name, int &_value, const char *const *_labels, int _count) = 0;
-        virtual void visitEntity(const char *_name, ee::EntityRef &_value, const char *_required) = 0;
+        virtual void visitEntity(const char* _name, ee::core::EntityRef& _value, const char* _required) = 0;
         virtual void beginArray(const char *_name, std::size_t &_size) = 0;
         virtual void endArray() = 0;
 
         virtual bool beginElementPrototype() {return false;}
         virtual void endElementPrototype(){}
 
+        void visit(const char* _name, ee::core::EntityRef& _value) { visitEntity(_name, _value, nullptr); }
 
-        void visit(const char *_name, ee::EntityRef &_value) { visitEntity(_name, _value, nullptr); }
-
-        template <typename C>
-        void visit(const char *_name, ee::EntityRefOf<C> &_value)
-        {
+        template <typename C> void visit(const char* _name, ee::core::EntityRefOf<C>& _value) {
             visitEntity(_name, _value, Reflect<C>::name);
         }
 

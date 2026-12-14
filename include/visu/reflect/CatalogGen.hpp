@@ -1,5 +1,6 @@
 #pragma once
 
+#include "visu/core/PrefabRef.hpp"
 #include "visu/reflect/Reflect.hpp"
 #include "visu/reflect/FieldVisitor.hpp"
 
@@ -23,8 +24,9 @@ namespace ee::reflection
         void visit(const char *_name, float &_value) override;
         void visit(const char *_name, ee::Color3 &_value) override;
         void visit(const char *_name, std::string &_value) override;
+        void visitPrefab(const char* _name, ee::core::PrefabRef& _value) override;
         void visitEnum(const char *_name, int& _value, const char* const* _labels, int _count) override;
-        void visitEntity(const char *_name, ee::EntityRef &_value, const char *_required) override;
+        void visitEntity(const char* _name, ee::core::EntityRef& _value, const char* _required) override;
         void separator()override;
         void space()override;
         void label([[maybe_unused]] const char *_text)override; 

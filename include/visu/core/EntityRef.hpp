@@ -2,8 +2,7 @@
 
 #include <cstdint>
 
-namespace ee
-{
+namespace ee::core {
     struct EntityRef
     {
         static constexpr uint32_t kNone = 0xFFFFFFFFu;
@@ -19,4 +18,4 @@ namespace ee
     struct EntityRefOf : EntityRef
     {
     };
-}
+} // namespace ee::core
