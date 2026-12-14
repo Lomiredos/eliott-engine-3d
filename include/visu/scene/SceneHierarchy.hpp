@@ -22,8 +22,7 @@
 #include <vector>
 
 namespace ee::scene {
-    struct Xform
-    {
+    struct Xform {
         ee::math::Vector<3, float> pos;
         ee::math::Quaternion<float> rot;
         ee::math::Vector<3, float> scale{1.0f, 1.0f, 1.0f};
@@ -42,8 +41,7 @@ namespace ee::scene {
     }
 
     // Monde de l'enfant = parent * local (echelle par axe, sans cisaillement).
-    inline Xform compose(const Xform &_parent, const Xform &_local)
-    {
+    inline Xform compose(const Xform& _parent, const Xform& _local) {
         Xform w;
         w.pos = _parent.pos + _parent.rot.rotate(_local.pos * _parent.scale);
         w.rot = _parent.rot * _local.rot;
@@ -53,16 +51,13 @@ namespace ee::scene {
     }
 
     // Inverse de compose : le local qui donne _world sous _parent.
-    inline Xform relativeTo(const Xform &_parent, const Xform &_world)
-    {
-        auto safeDiv = [](float _a, float _b)
-        { return std::fabs(_b) > 1e-6f ? _a / _b : _a; };
+    inline Xform relativeTo(const Xform& _parent, const Xform& _world) {
+        auto safeDiv = [](float _a, float _b) { return std::fabs(_b) > 1e-6f ? _a / _b : _a; };
         const ee::math::Quaternion<float> inv = _parent.rot.conjugate();
         ee::math::Vector<3, float> p = inv.rotate(_world.pos - _parent.pos);
 
         Xform l;
-        l.pos = {safeDiv(p.x, _parent.scale.x), safeDiv(p.y, _parent.scale.y),
-                 safeDiv(p.z, _parent.scale.z)};
+        l.pos = {safeDiv(p.x, _parent.scale.x), safeDiv(p.y, _parent.scale.y), safeDiv(p.z, _parent.scale.z)};
         l.rot = inv * _world.rot;
         l.scale = {safeDiv(_world.scale.x, _parent.scale.x), safeDiv(_world.scale.y, _parent.scale.y),
                    safeDiv(_world.scale.z, _parent.scale.z)};
@@ -74,44 +69,33 @@ namespace ee::scene {
     // Scene (valeurs dynamiques, editeur)
     // -----------------------------------------------------------------------
 
-    inline const ComponentInstance *findTransform(const EntityInfo &_ent)
-    {
-        for (const ComponentInstance &ci : _ent.components)
-            if (ci.name == "TransformComponent")
-                return &ci;
+    inline const ComponentInstance* findTransform(const EntityInfo& _ent) {
+        for (const ComponentInstance& ci : _ent.components)
+            if (ci.name == "TransformComponent") return &ci;
         return nullptr;
     }
 
-    inline ComponentInstance *findTransform(EntityInfo &_ent)
-    {
-        for (ComponentInstance &ci : _ent.components)
-            if (ci.name == "TransformComponent")
-                return &ci;
+    inline ComponentInstance* findTransform(EntityInfo& _ent) {
+        for (ComponentInstance& ci : _ent.components)
+            if (ci.name == "TransformComponent") return &ci;
         return nullptr;
     }
 
-    namespace detail
-    {
-        inline float num(const ComponentInstance &_c, const std::string &_k, float _def)
-        {
+    namespace detail {
+        inline float num(const ComponentInstance& _c, const std::string& _k, float _def) {
             auto it = _c.values.find(_k);
-            if (it == _c.values.end())
-                return _def;
-            if (auto p = std::get_if<float>(&it->second))
-                return *p;
-            if (auto p = std::get_if<int>(&it->second))
-                return static_cast<float>(*p);
+            if (it == _c.values.end()) return _def;
+            if (auto p = std::get_if<float>(&it->second)) return *p;
+            if (auto p = std::get_if<int>(&it->second)) return static_cast<float>(*p);
             return _def;
         }
-        inline std::string fieldKey(const char *_group, const char *_field)
-        {
+        inline std::string fieldKey(const char* _group, const char* _field) {
             return std::string(_group) + "." + _field;
         }
 
         inline ee::math::Vector<3, float> readVec3(const ComponentInstance& _c, const char* _name,
                                                    ee::math::Vector<3, float> _def) {
-            return {detail::num(_c, fieldKey(_name, "x"), _def.x),
-                    detail::num(_c, fieldKey(_name, "y"), _def.y),
+            return {detail::num(_c, fieldKey(_name, "x"), _def.x), detail::num(_c, fieldKey(_name, "y"), _def.y),
                     detail::num(_c, fieldKey(_name, "z"), _def.z)};
         }
 
@@ -120,50 +104,40 @@ namespace ee::scene {
             _c.values[fieldKey(_name, "y")] = _v.y;
             _c.values[fieldKey(_name, "z")] = _v.z;
         }
-    }
+    } // namespace detail
 
     // Transform local d'une entite de la scene (identite sans Transform).
-    inline Xform localXform(const EntityInfo &_ent)
-    {
-        const ComponentInstance *tf = findTransform(_ent);
-        if (!tf)
-            return {};
+    inline Xform localXform(const EntityInfo& _ent) {
+        const ComponentInstance* tf = findTransform(_ent);
+        if (!tf) return {};
         using detail::num;
         return makeXform(detail::readVec3(*tf, "Position", {0, 0, 0}), detail::readVec3(*tf, "Euler", {0, 0, 0}),
                          detail::readVec3(*tf, "Scale", {1, 1, 1}));
     }
 
     // Parent declare (index), -1 si aucun ou invalide (hors scene, sans Transform).
-    inline int declaredParent(const SceneInfo &_scene, int _index)
-    {
-        const ComponentInstance *tf = findTransform(_scene.entities[_index]);
-        if (!tf)
-            return -1;
+    inline int declaredParent(const SceneInfo& _scene, int _index) {
+        const ComponentInstance* tf = findTransform(_scene.entities[static_cast<size_t>(_index)]);
+        if (!tf) return -1;
         auto it = tf->values.find("Parent");
-        if (it == tf->values.end())
-            return -1;
-        const int *p = std::get_if<int>(&it->second);
-        if (!p || *p < 0 || *p >= static_cast<int>(_scene.entities.size()) || *p == _index)
-            return -1;
-        if (!findTransform(_scene.entities[*p]))
-            return -1;
+        if (it == tf->values.end()) return -1;
+        const int* p = std::get_if<int>(&it->second);
+        if (!p || *p < 0 || *p >= static_cast<int>(_scene.entities.size()) || *p == _index) return -1;
+        if (!findTransform(_scene.entities[*p])) return -1;
         return *p;
     }
 
     // Parent effectif de chaque entite (-1 = racine) : les boucles sont
     // coupees (l'entite qui ferme la boucle devient racine).
-    inline std::vector<int> sceneParents(const SceneInfo &_scene)
-    {
+    inline std::vector<int> sceneParents(const SceneInfo& _scene) {
         const size_t n = _scene.entities.size();
         std::vector<int> parents(n);
         for (size_t i = 0; i < n; ++i)
             parents[i] = declaredParent(_scene, int(i));
         for (size_t i = 0; i < n; ++i) {
             int p = parents[i];
-            for (int steps = 0; p >= 0; ++steps)
-            {
-                if (p == i || steps > n)
-                {
+            for (int steps = 0; p >= 0; ++steps) {
+                if (p == i || steps > n) {
                     parents[i] = -1;
                     break;
                 }
@@ -174,18 +148,15 @@ namespace ee::scene {
     }
 
     // true si _candidate est _ancestor ou l'un de ses descendants.
-    inline bool isInSubtree(const std::vector<int> &_parents, int _candidate, int _ancestor)
-    {
+    inline bool isInSubtree(const std::vector<int>& _parents, int _candidate, int _ancestor) {
         for (int p = _candidate, steps = 0; p >= 0 && steps <= static_cast<int>(_parents.size());
              p = _parents[p], ++steps)
-            if (p == _ancestor)
-                return true;
+            if (p == _ancestor) return true;
         return false;
     }
 
     // Transform monde de chaque entite de la scene.
-    inline std::vector<Xform> sceneWorldXforms(const SceneInfo &_scene)
-    {
+    inline std::vector<Xform> sceneWorldXforms(const SceneInfo& _scene) {
         const int n = static_cast<int>(_scene.entities.size());
         std::vector<int> parents = sceneParents(_scene);
         std::vector<Xform> out(n);
@@ -193,13 +164,11 @@ namespace ee::scene {
 
         // Iteratif : on remonte jusqu'a un ancetre deja calcule.
         std::vector<int> chain;
-        for (int i = 0; i < n; ++i)
-        {
+        for (int i = 0; i < n; ++i) {
             chain.clear();
             for (int e = i; e >= 0 && !done[e]; e = parents[e])
                 chain.push_back(e);
-            for (auto it = chain.rbegin(); it != chain.rend(); ++it)
-            {
+            for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
                 int e = *it;
                 Xform local = localXform(_scene.entities[e]);
                 out[e] = parents[e] >= 0 ? compose(out[parents[e]], local) : local;
@@ -210,8 +179,7 @@ namespace ee::scene {
     }
 
     // Ecrit un transform local dans le TransformComponent (valeurs de scene).
-    inline void writeLocalXform(ComponentInstance &_tf, const Xform &_local)
-    {
+    inline void writeLocalXform(ComponentInstance& _tf, const Xform& _local) {
         detail::writeVec3(_tf, "Position", _local.pos);
         detail::writeVec3(_tf, "Euler", _local.eulerDeg);
         detail::writeVec3(_tf, "Scale", _local.scale);
@@ -220,17 +188,14 @@ namespace ee::scene {
     // Change le parent de _child (-1 = racine) en GARDANT sa place dans le
     // monde (son transform local est recalcule). false si refuse : pas de
     // Transform, ou _newParent est _child lui-meme ou l'un de ses descendants.
-    inline bool reparent(SceneInfo &_scene, int _child, int _newParent)
-    {
+    inline bool reparent(SceneInfo& _scene, int _child, int _newParent) {
         const int n = static_cast<int>(_scene.entities.size());
-        if (_child < 0 || _child >= n || _newParent >= n)
-            return false;
-        ComponentInstance *tf = findTransform(_scene.entities[_child]);
-        if (!tf)
-            return false;
+        if (_child < 0 || _child >= n || _newParent >= n) return false;
+        ComponentInstance* tf = findTransform(_scene.entities[_child]);
+        if (!tf) return false;
         std::vector<int> parents = sceneParents(_scene);
-        if (_newParent >= 0 && (!findTransform(_scene.entities[_newParent]) ||
-                                isInSubtree(parents, _newParent, _child)))
+        if (_newParent >= 0 &&
+            (!findTransform(_scene.entities[_newParent]) || isInSubtree(parents, _newParent, _child)))
             return false;
 
         std::vector<Xform> world = sceneWorldXforms(_scene);

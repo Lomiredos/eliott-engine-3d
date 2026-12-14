@@ -5,18 +5,12 @@
 
 #include <string>
 
-struct MaterialComponent
-{
+struct MaterialComponent {
     std::string path;
 };
 
-template <>
-struct ee::reflection::Reflect<MaterialComponent>
-{
-    static constexpr const char *name = "MaterialComponent";
+template <> struct ee::reflection::Reflect<MaterialComponent> {
+    static constexpr const char* name = "MaterialComponent";
 
-    static void visit(MaterialComponent &_c, ee::reflection::FieldVisitor &_v)
-    {
-        _v.visit("Path", _c.path);
-    }
+    static void visit(MaterialComponent& _c, ee::reflection::FieldVisitor& _v) { _v.visit("Path", _c.path); }
 };

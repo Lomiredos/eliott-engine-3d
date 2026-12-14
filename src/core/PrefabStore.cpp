@@ -12,7 +12,7 @@
 namespace {
     std::unordered_map<std::string, std::shared_ptr<ee::core::Prefab>> g_prefabCache;
     std::unordered_set<std::string> g_prefabErrors;
-}
+} // namespace
 
 namespace ee::core {
 
@@ -22,8 +22,7 @@ namespace ee::core {
         const std::filesystem::path full = assetPath(_path.string());
         const std::string key = full.string();
 
-        if (auto it = g_prefabCache.find(key); it != g_prefabCache.end())
-            return it->second;
+        if (auto it = g_prefabCache.find(key); it != g_prefabCache.end()) return it->second;
 
         std::optional<SceneInfo> data = loadScene(key);
         if (!data) {
@@ -38,13 +37,13 @@ namespace ee::core {
     }
 
     bool savePrefab(const std::filesystem::path& _file, SceneInfo _data) {
-        const std::filesystem::path full = assetPath(_file.string());
+        std::filesystem::path full = assetPath(_file.string());
         if (!saveScene(_data, full)) return false;
 
         const std::string key = full.string();
         g_prefabCache.insert_or_assign(key, std::make_shared<Prefab>(full, std::move(_data)));
         g_prefabErrors.erase(key);
         return true;
-    }   
-        
-}
+    }
+
+} // namespace ee::core

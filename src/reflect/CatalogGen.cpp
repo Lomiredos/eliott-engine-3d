@@ -5,12 +5,9 @@
 #include <string>
 #include <utility>
 
-namespace ee::reflection
-{
-    namespace
-    {
-        nlohmann::json makeField(const std::string &_name, const char *_type, nlohmann::json _def)
-        {
+namespace ee::reflection {
+    namespace {
+        nlohmann::json makeField(const std::string& _name, const char* _type, nlohmann::json _def) {
             nlohmann::json f;
             f["kind"] = "field";
             f["name"] = _name;
@@ -19,7 +16,7 @@ namespace ee::reflection
             return f;
         }
 
-    }
+    } // namespace
 
     void CatalogVisitor::visit(const char* _name, int& _value) { add(makeField(_name, "int", _value)); }
     void CatalogVisitor::visit(const char* _name, bool& _value) { add(makeField(_name, "bool", _value)); }
@@ -30,14 +27,12 @@ namespace ee::reflection
         add(makeField(_name, "prefab", _value.path));
     }
 
-    void CatalogVisitor::visitEnum(const char *_name, int &_value, const char *const *_labels, int _count)
-    {
+    void CatalogVisitor::visitEnum(const char* _name, int& _value, const char* const* _labels, int _count) {
         nlohmann::json options = nlohmann::json::array();
-        for (int i = 0; i < _count; i++)
-        {
+        for (int i = 0; i < _count; i++) {
             options.push_back(_labels[i]);
         }
-        const char *def = (_value >= 0 && _value < _count) ? _labels[_value] : _labels[0];
+        const char* def = (_value >= 0 && _value < _count) ? _labels[_value] : _labels[0];
         nlohmann::json f = makeField(_name, "enum", def);
         f["options"] = options;
         add(std::move(f));
@@ -45,53 +40,49 @@ namespace ee::reflection
 
     void CatalogVisitor::visitEntity(const char* _name, ee::core::EntityRef&, const char* _required) {
         nlohmann::json f = makeField(_name, "entity", -1);
-        if (_required)
-            f["requires"] = _required;
+        if (_required) f["requires"] = _required;
         add(std::move(f));
     }
 
-    void CatalogVisitor::visit(const char *_name, ee::Color3 &_value)
-    {
+    void CatalogVisitor::visit(const char* _name, ee::Color3& _value) {
         add(makeField(_name, "color", ee::toHex(_value)));
     }
 
-    void CatalogVisitor::separator(){
+    void CatalogVisitor::separator() {
         nlohmann::json f;
         f["kind"] = "separator";
         add(std::move(f));
     }
 
-    void CatalogVisitor::space(){
+    void CatalogVisitor::space() {
         nlohmann::json f;
         f["kind"] = "space";
         add(std::move(f));
-        
     }
-    
-    
-    void CatalogVisitor::label(const char *_text){
+
+    void CatalogVisitor::label(const char* _text) {
         nlohmann::json f;
         f["kind"] = "label";
         f["text"] = _text;
         add(std::move(f));
-        
     }
-    
-    void CatalogVisitor::beginGroup(const char *_name){
+
+    void CatalogVisitor::beginGroup(const char* _name) {
         nlohmann::json f;
         f["kind"] = "group";
         f["name"] = _name;
         f["children"] = nlohmann::json::array();
         stack.push_back(std::move(f));
     }
-    
-    void CatalogVisitor::endGroup(){
+
+    void CatalogVisitor::endGroup() {
         nlohmann::json done = std::move(stack.back());
         stack.pop_back();
         add(std::move(done));
     }
 
-    void CatalogVisitor::beginArray(const char *_name, std::size_t &_size){
+    void CatalogVisitor::beginArray(const char* _name, std::size_t& _size) {
+        (void)_size;
         nlohmann::json f;
         f["kind"] = "group";
         f["array"] = true;
@@ -100,41 +91,35 @@ namespace ee::reflection
         stack.push_back(std::move(f));
     }
 
-    void CatalogVisitor::endArray(){
-        endGroup();
-    }
+    void CatalogVisitor::endArray() { endGroup(); }
 
-    bool CatalogVisitor::beginElementPrototype(){
+    bool CatalogVisitor::beginElementPrototype() {
         nlohmann::json box;
         box["children"] = nlohmann::json::array();
         stack.push_back(std::move(box));
         return true;
     }
 
-    void CatalogVisitor::endElementPrototype(){
+    void CatalogVisitor::endElementPrototype() {
         nlohmann::json box = std::move(stack.back());
         stack.pop_back();
         stack.back()["element"] = box["children"][0];
     }
 
-    void writeCatalog(const nlohmann::json &_components, const std::filesystem::path &_out)
-    {
+    void writeCatalog(const nlohmann::json& _components, const std::filesystem::path& _out) {
         nlohmann::json root;
         root["components"] = _components;
 
         std::error_code ec;
-        if (_out.has_parent_path())
-            std::filesystem::create_directories(_out.parent_path(), ec);
+        if (_out.has_parent_path()) std::filesystem::create_directories(_out.parent_path(), ec);
 
         std::ofstream f(_out, std::ios::binary);
-        if (!f)
-        {
+        if (!f) {
             std::cout << "[gen] ecriture impossible : " << _out.string() << "\n";
             return;
         }
         f << root.dump(2) << "\n";
 
-        std::cout << "[gen] catalogue ecrit : " << _out.string()
-                  << " (" << _components.size() << " composant(s))\n";
+        std::cout << "[gen] catalogue ecrit : " << _out.string() << " (" << _components.size() << " composant(s))\n";
     }
-}
+} // namespace ee::reflection
