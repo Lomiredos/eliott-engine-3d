@@ -3,18 +3,12 @@
 #include "visu/reflect/Reflect.hpp"
 #include "visu/reflect/FieldVisitor.hpp"
 
-struct SphereComponent
-{
+struct SphereComponent {
     float radius = 1.0f;
 };
 
-template <>
-struct ee::reflection::Reflect<SphereComponent>
-{
-    static constexpr const char *name = "SphereComponent";
+template <> struct ee::reflection::Reflect<SphereComponent> {
+    static constexpr const char* name = "SphereComponent";
 
-    static void visit(SphereComponent &_c, ee::reflection::FieldVisitor &_v)
-    {
-        _v.visit("Radius", _c.radius);
-    }
+    static void visit(SphereComponent& _c, ee::reflection::FieldVisitor& _v) { _v.visit("Radius", _c.radius); }
 };

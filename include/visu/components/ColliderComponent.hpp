@@ -5,23 +5,14 @@
 
 #include "math/Vector.hpp"
 
-enum class ColliderShape : int
-{
-    Sphere,
-    Box,
-    Capsule,
-    Count
-};
+enum class ColliderShape : int { Sphere, Box, Capsule, Count };
 
-template <>
-struct EnumNames<ColliderShape>
-{
-    static constexpr const char *values[] = {"Sphere", "Box", "Capsule"};
+template <> struct EnumNames<ColliderShape> {
+    static constexpr const char* values[] = {"Sphere", "Box", "Capsule"};
     static constexpr int count = 3;
 };
 
-struct ColliderComponent
-{
+struct ColliderComponent {
 
     ColliderShape shape = ColliderShape::Sphere;
 
@@ -38,13 +29,10 @@ struct ColliderComponent
     float height = 2.0f;
 };
 
-template <>
-struct ee::reflection::Reflect<ColliderComponent>
-{
-    static constexpr const char *name = "ColliderComponent";
+template <> struct ee::reflection::Reflect<ColliderComponent> {
+    static constexpr const char* name = "ColliderComponent";
 
-    static void visit(ColliderComponent &_c, ee::reflection::FieldVisitor &_v)
-    {
+    static void visit(ColliderComponent& _c, ee::reflection::FieldVisitor& _v) {
         _v.visit("Shape", _c.shape);
         _v.visit("IsActive", _c.isActive);
         _v.visit("IsTrigger", _c.isTrigger);
