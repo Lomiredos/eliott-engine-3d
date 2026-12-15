@@ -26,3 +26,4 @@ CompileFlags:
     - -I_deps/json-src/include
     - -I_deps/glfw-src/include
     - -Igenerated
+    - -Iee-core/generated
