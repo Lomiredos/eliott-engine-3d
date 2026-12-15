@@ -20,7 +20,7 @@ namespace ee::reflection {
         void visit(const char* _name, bool& _value) override;
         void visit(const char* _name, float& _value) override;
         void visit(const char* _name, ee::Color3& _value) override;
-        void visit(const char* _name, std::string& _value) override;
+        void visit(const char* _name, std::string& _value, const std::vector<std::string>& _exts = {}) override;
 
         void beginGroup(const char* _name) override;
         void endGroup() override;

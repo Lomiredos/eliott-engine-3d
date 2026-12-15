@@ -10,49 +10,42 @@
 #include <filesystem>
 #include <vector>
 
-
-namespace ee::reflection
-{
-    class CatalogVisitor : public FieldVisitor
-    {
+namespace ee::reflection {
+    class CatalogVisitor : public FieldVisitor {
     public:
         using FieldVisitor::visit;
         std::vector<nlohmann::json> stack;
 
-        void visit(const char *_name, int &_value) override;
-        void visit(const char *_name, bool &_value) override;
-        void visit(const char *_name, float &_value) override;
-        void visit(const char *_name, ee::Color3 &_value) override;
-        void visit(const char *_name, std::string &_value) override;
+        void visit(const char* _name, int& _value) override;
+        void visit(const char* _name, bool& _value) override;
+        void visit(const char* _name, float& _value) override;
+        void visit(const char* _name, ee::Color3& _value) override;
+        void visit(const char* _name, std::string& _value, const std::vector<std::string>& _exts = {}) override;
         void visitPrefab(const char* _name, ee::core::PrefabRef& _value) override;
-        void visitEnum(const char *_name, int& _value, const char* const* _labels, int _count) override;
+        void visitEnum(const char* _name, int& _value, const char* const* _labels, int _count) override;
         void visitEntity(const char* _name, ee::core::EntityRef& _value, const char* _required) override;
-        void separator()override;
-        void space()override;
-        void label([[maybe_unused]] const char *_text)override; 
+        void separator() override;
+        void space() override;
+        void label([[maybe_unused]] const char* _text) override;
 
-
-        void beginGroup(const char *_name) override;
+        void beginGroup(const char* _name) override;
         void endGroup() override;
-        void beginArray(const char *_name, std::size_t &_size) override;
+        void beginArray(const char* _name, std::size_t& _size) override;
         void endArray() override;
-    
+
         bool beginElementPrototype() override;
         void endElementPrototype() override;
 
-        
-        void add(nlohmann::json _node) {stack.back()["children"].push_back(std::move(_node));}
+        void add(nlohmann::json _node) { stack.back()["children"].push_back(std::move(_node)); }
 
-        CatalogVisitor(){
+        CatalogVisitor() {
             nlohmann::json root;
             root["children"] = nlohmann::json::array();
             stack.push_back(std::move(root));
         }
     };
 
-    template <typename T>
-    void emitComponent(nlohmann::json &_components)
-    {
+    template <typename T> void emitComponent(nlohmann::json& _components) {
         T instance{};
         CatalogVisitor cv;
         Reflect<T>::visit(instance, cv);
@@ -64,5 +57,5 @@ namespace ee::reflection
         _components.push_back(comp);
     }
 
-    void writeCatalog(const nlohmann::json &_components, const std::filesystem::path &_out);
-}
+    void writeCatalog(const nlohmann::json& _components, const std::filesystem::path& _out);
+} // namespace ee::reflection

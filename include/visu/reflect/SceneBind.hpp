@@ -44,7 +44,7 @@ namespace ee::reflection {
         void visit(const char* _name, int& _value) override;
         void visit(const char* _name, bool& _value) override;
         void visit(const char* _name, float& _value) override;
-        void visit(const char* _name, std::string& _value) override;
+        void visit(const char* _name, std::string& _value, const std::vector<std::string>& _exts = {}) override;
         void visitEnum(const char* _name, int& _value, const char* const* _labels, int _count) override;
         void visitEntity(const char* _name, ee::core::EntityRef& _value, const char* _required) override;
         void visitPrefab(const char* _name, ee::core::PrefabRef& _value) override;
@@ -81,7 +81,7 @@ namespace ee::reflection {
         void visit(const char* _name, bool& _value) override;
         void visit(const char* _name, float& _value) override;
         void visit(const char* _name, ee::Color3& _value) override;
-        void visit(const char* _name, std::string& _value) override;
+        void visit(const char* _name, std::string& _value, const std::vector<std::string>& _exts = {}) override;
         void visitEnum(const char* _name, int& _value, const char* const* _labels, int _count) override;
         void visitEntity(const char* _name, ee::core::EntityRef& _value, const char* _required) override;
 
