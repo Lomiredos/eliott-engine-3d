@@ -12,5 +12,5 @@ struct MeshComponent {
 template <> struct ee::reflection::Reflect<MeshComponent> {
     static constexpr const char* name = "MeshComponent";
 
-    static void visit(MeshComponent& _c, ee::reflection::FieldVisitor& _v) { _v.visit("Path", _c.path); }
+    static void visit(MeshComponent& _c, ee::reflection::FieldVisitor& _v) { _v.visit("Path", _c.path, {".obj"}); }
 };

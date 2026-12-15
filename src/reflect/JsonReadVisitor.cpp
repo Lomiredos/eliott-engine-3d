@@ -39,7 +39,7 @@ void ee::reflection::JsonReadVisitor::visit(const char* _name, ee::Color3& _valu
     if (j && j->is_string()) ee::fromHex(j->get<std::string>(), _value);
 }
 
-void ee::reflection::JsonReadVisitor::visit(const char* _name, std::string& _value) {
+void ee::reflection::JsonReadVisitor::visit(const char* _name, std::string& _value, const std::vector<std::string>&) {
     const nlohmann::json* j = find(_name);
     if (j && j->is_string()) _value = j->get<std::string>();
 }

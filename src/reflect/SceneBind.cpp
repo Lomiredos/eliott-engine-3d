@@ -32,7 +32,7 @@ namespace ee::reflection {
         _value = ee::scene::getFloat(m_comp, m_path.key(_name), _value);
     }
 
-    void LoadVisitor::visit(const char* _name, std::string& _value) {
+    void LoadVisitor::visit(const char* _name, std::string& _value, const std::vector<std::string>&) {
         auto it = m_comp.values.find(m_path.key(_name));
         if (it != m_comp.values.end())
             if (auto p = std::get_if<std::string>(&it->second)) _value = *p;
@@ -93,7 +93,7 @@ namespace ee::reflection {
 
     void SaveVisitor::visit(const char* _name, float& _value) { m_comp.values[m_path.key(_name)] = _value; }
 
-    void SaveVisitor::visit(const char* _name, std::string& _value) { m_comp.values[m_path.key(_name)] = _value; }
+    void SaveVisitor::visit(const char* _name, std::string& _value, const std::vector<std::string>&) { m_comp.values[m_path.key(_name)] = _value; }
 
     void SaveVisitor::visitEnum(const char* _name, int& _value, const char* const* _labels, int _count) {
         if (_value >= 0 && _value < _count)

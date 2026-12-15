@@ -21,10 +21,15 @@ namespace ee::reflection {
     void CatalogVisitor::visit(const char* _name, int& _value) { add(makeField(_name, "int", _value)); }
     void CatalogVisitor::visit(const char* _name, bool& _value) { add(makeField(_name, "bool", _value)); }
     void CatalogVisitor::visit(const char* _name, float& _value) { add(makeField(_name, "float", _value)); }
-    void CatalogVisitor::visit(const char* _name, std::string& _value) { add(makeField(_name, "string", _value)); }
+    void CatalogVisitor::visit(const char* _name, std::string& _value, const std::vector<std::string>& _exts) {
+        nlohmann::json f = makeField(_name, "string", _value);
+        if (!_exts.empty()) f["extensions"] = _exts;
+        add(std::move(f));
+    }
     void CatalogVisitor::visitPrefab(const char* _name, ee::core::PrefabRef& _value) {
-
-        add(makeField(_name, "prefab", _value.path));
+        nlohmann::json f = makeField(_name, "prefab", _value.path);
+        f["extensions"] = nlohmann::json::array({".prefab"});
+        add(std::move(f));
     }
 
     void CatalogVisitor::visitEnum(const char* _name, int& _value, const char* const* _labels, int _count) {

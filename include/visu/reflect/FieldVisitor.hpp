@@ -60,7 +60,7 @@ namespace ee::reflection {
         }
         void visit(const char* _name, ee::core::PrefabRef& _value) { visitPrefab(_name, _value); }
 
-        virtual void visitPrefab(const char* _name, ee::core::PrefabRef& _value) { visit(_name, _value.path); }
+        virtual void visitPrefab(const char* _name, ee::core::PrefabRef& _value) { visit(_name, _value.path, {".prefab"}); }
 
         template <typename S>
             requires Reflectable<S>

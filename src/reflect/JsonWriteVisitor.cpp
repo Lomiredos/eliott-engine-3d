@@ -47,7 +47,7 @@ void ee::reflection::JsonWriteVisitor::visit(const char* _name, ee::Color3& _val
     if (nlohmann::ordered_json* j = slot(_name)) *j = ee::toHex(_value);
 }
 
-void ee::reflection::JsonWriteVisitor::visit(const char* _name, std::string& _value) {
+void ee::reflection::JsonWriteVisitor::visit(const char* _name, std::string& _value, const std::vector<std::string>&) {
     if (nlohmann::ordered_json* j = slot(_name)) *j = _value;
 }
 
